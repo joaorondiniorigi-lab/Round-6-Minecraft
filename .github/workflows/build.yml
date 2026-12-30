@@ -1,0 +1,41 @@
+
+name: Compilar Arena 100
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extrair projeto
+        run: |
+          mkdir projeto
+          unzip -q Arena100_Projeto_0.25.0.zip -d projeto
+
+      - name: Compilar mod
+        working-directory: projeto/Arena100
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+
+      - name: Disponibilizar JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arena100-Compilado
+          path: projeto/Arena100/build/libs/*.jar
+          if-no-files-found: error
